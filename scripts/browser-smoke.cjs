@@ -10,7 +10,8 @@ const assert=require("node:assert/strict");
  await page.locator("#cover-enter").waitFor({state:"visible"});
  assert.equal(await page.locator("#cover-enter").isEnabled(),true);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true,"cover horizontal overflow");
- assert.equal(await page.locator('script[src*="app.js?v=20261127.1"]').count(),1);
+ assert.equal(await page.locator('script[src*="app.js?v=20261130.1"]').count(),1);
+ assert.equal(await page.locator("#appTabGuide .app-tab-count").textContent(),"05");
  // Exercise navigation in an isolated browser with no authenticated session.
  // Revealing the shell here changes only this test DOM; no authorization or data is granted.
  await page.evaluate(()=>document.body.classList.add("atlas-entered"));

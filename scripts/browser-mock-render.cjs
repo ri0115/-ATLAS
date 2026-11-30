@@ -47,6 +47,25 @@ function highlights(region,scope,grain){return {region,regionName:"テスト地�
  await page.waitForFunction(()=>!document.querySelector("#region-profile-fetch").disabled);
  assert.ok((await page.locator("#special-rows").innerText()).includes("模擬診療行為1"));
  for(const id of ["region-count-rank","region-rank-distribution","region-scatter","region-peer-compare"])assert.equal(await page.locator("#"+id).isVisible(),true);
+ // Check deployed chart layout, not merely existence of SVG elements.
+ assert.equal(await page.locator('script[src*="app.js?v=20261130.1"]').count(),1);
+ assert.equal(await page.locator('link[href*="style.css?v=20261130.1"]').count(),1);
+ const layout=await page.evaluate(()=>{
+  const charts=[...document.querySelectorAll("#region-dashboard .region-chart-scroll")];
+  return {pageWidth:document.documentElement.scrollWidth,viewport:innerWidth,charts:charts.map(e=>{
+   const svg=e.querySelector("svg"),w=svg.getBoundingClientRect().width,box=e.getBoundingClientRect();
+   e.scrollLeft=e.scrollWidth;
+   const scrolled=e.scrollLeft;e.scrollLeft=0;
+   return {width:w,client:e.clientWidth,scroll:e.scrollWidth,scrolled,within:box.left>=-2&&box.right<=innerWidth+2};
+  })};
+ });
+ assert.equal(layout.charts.length,3,"three scrollable analytical charts expected");
+ assert.ok(layout.pageWidth<=layout.viewport+2,"dashboard page horizontal overflow: "+JSON.stringify(layout));
+ for(const x of layout.charts){
+  assert.ok(x.width>=679&&x.within,"chart width or viewport containment: "+JSON.stringify(x));
+  if(viewport.width===390)assert.ok(x.scroll>x.client&&x.scrolled>0,"mobile chart must scroll internally");
+ }
+ console.log("ATLAS_LAYOUT_PASS "+JSON.stringify({viewport,layout}));
  const search=page.locator("#region-code-search");await search.locator("input").fill("模擬");await search.getByRole("button",{name:"検索",exact:true}).click();
  await search.getByRole("button",{name:"模擬診療行為1",exact:true}).waitFor();
  assert.equal(await search.locator("table tr").count(),3);
