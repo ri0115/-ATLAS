@@ -10,6 +10,19 @@ const path="/v1/region-profile?region=13&grain=pref&scope=include&mode=highlight
  for(const p of [path,"/v1/prefectures","/v1/areas?pref=13","/v1/categories/13?scope=include&grain=pref","/v1/modality?region=13&scope=include&grain=pref&detail=1","/v1/specialization?region=13&scope=include&grain=pref&basis=amount&category=ALL&min=10000000"]){
   const r=await call(p,{headers:{Origin:origin}});console.log("ATLAS_UNAUTH",p.split("?")[0],r.status);assert.equal(r.status,401);assert.equal(r.headers.get("access-control-allow-origin"),origin);assert.ok((r.headers.get("content-type")||"").includes("application/json"));
  }
+ const extra=[
+ "/v1/procedures?q=&category=ALL&page=0",
+ "/v1/procedures/160000001?region=JP&grain=pref&scope=include&setting=all&addon=all",
+ "/v1/compare/catalog?category=ALL&class=ALL",
+ "/v1/compare/ranking?level=prefecture&pref=JP&scope=include&category=ALL&class=ALL&code=ALL&basis=amount",
+ "/v1/region-profile?region=13&grain=pref&scope=include&mode=list&basis=raw&side=all&q=&page=0&pageSize=25"
+ ];
+ for(const p of extra){
+  const r=await call(p,{headers:{Origin:origin}});
+  console.log("ATLAS_EXTRA_UNAUTH",p.split("?")[0],r.status);
+  assert.equal(r.status,401,p);assert.equal(r.headers.get("access-control-allow-origin"),origin);
+  assert.ok((r.headers.get("content-type")||"").includes("application/json"));
+ }
  const denied=await call(path,{headers:{Origin:"https://example.invalid"}});assert.equal(denied.status,403);
  console.log("ATLAS_GATEWAY_PASS unauthenticated checks only");
 })().catch(e=>{console.error(e.message);process.exitCode=1});
