@@ -325,3 +325,10 @@ main{padding-bottom:38px}
 .atlas-public-ui .atlas-medarea-map [hidden]{display:none!important}
 .atlas-public-ui #compare-map-source{display:block;margin-top:9px;line-height:1.75}
 @media(max-width:690px){.atlas-public-ui .atlas-map-title{flex-wrap:wrap}.atlas-public-ui .atlas-map-actions{width:100%;justify-content:flex-start}.atlas-public-ui .atlas-medarea-map svg{max-height:440px}}
+
+/* Final regional chart readability */
+.atlas-public-ui .region-chart-scroll:focus-visible{outline:2px solid #117d81;outline-offset:3px;border-radius:4px}
+.atlas-public-ui .region-chart-scroll{scrollbar-color:#8eabb7 #edf3f5}
+.atlas-public-ui #region-dashboard .region-chart h3{overflow-wrap:anywhere}
+.atlas-public-ui #region-dashboard .region-chart button:focus-visible{outline:2px solid #117d81;outline-offset:3px}
+@media(max-width:720px){.atlas-public-ui #region-dashboard .region-chart{padding:14px!important}.atlas-public-ui #region-dashboard .region-chart-scroll:after{content:"左右にスクロールしてグラフ全体を確認";display:block;position:sticky;left:0;font-size:12px;color:#506a7b;margin-top:8px}.atlas-public-ui #region-dashboard .region-dashboard-grid{gap:12px!important}}

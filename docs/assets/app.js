@@ -239,8 +239,8 @@ function renderRegionDashboard(root,data,onCode){
  root.replaceChildren();
  const el=(tag,t,css)=>{const x=document.createElement(tag);if(t!==undefined)x.textContent=t;if(css)x.style.cssText=css;return x};
  const svg=(tag,attrs)=>{const x=document.createElementNS(ns,tag);for(const [k,val] of Object.entries(attrs))x.setAttribute(k,String(val));return x};
- const panel=(title,desc,full=false)=>{const p=el("section",undefined,"min-width:0;padding:20px;border:1px solid #dce6eb;border-radius:12px;background:#fff;overflow:hidden;"+(full?"grid-column:1/-1;":""));p.className="region-chart";p.append(el("h3",title,"font-size:19px;line-height:1.4;margin:0 0 8px;color:#183b50"),el("p",desc,"font-size:13px;line-height:1.7;color:#506a7b;margin:0 0 16px"));root.append(p);return p};
- const chart=(p,w,h,title)=>{const c=svg("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":title});c.style.cssText="display:block;width:100%;height:auto;max-width:100%;overflow:visible;color:#29495b";p.append(c);return c};
+ const panel=(title,desc,full=false)=>{const p=el("section",undefined,"min-width:0;padding:20px;border:1px solid #dce6eb;border-radius:12px;background:#fff;overflow:hidden;"+(full?"grid-column:1/-1;":""));p.className="region-chart";p.append(el("h3",title,"font-size:20px;line-height:1.45;margin:0 0 8px;color:#183b50"),el("p",desc,"font-size:14px;line-height:1.8;color:#405b6d;margin:0 0 16px"));root.append(p);return p};
+ const chart=(p,w,h,title)=>{const c=svg("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":title});c.style.cssText="display:block;width:100%;height:auto;min-width:680px;max-width:100%;overflow:visible;color:#29495b";const frame=el("div",undefined,"overflow-x:auto;max-width:100%;min-width:0;padding-bottom:8px");frame.className="region-chart-scroll";frame.tabIndex=0;frame.setAttribute("role","region");frame.setAttribute("aria-label",title+"（横スクロール対応）");frame.append(c);p.append(frame);return c};
  const label=(c,x,y,t,anchor="start",size=14)=>{const a=svg("text",{x,y,"text-anchor":anchor});a.style.cssText="font-family:system-ui,sans-serif;font-size:"+size+"px;fill:#29495b;stroke:none";a.textContent=t;c.append(a)};
  const line=(c,x1,y1,x2,y2,dash=false)=>c.append(svg("line",{x1,y1,x2,y2,stroke:dash?"#587481":"#dce5eb","stroke-width":dash?1.6:1,...(dash?{"stroke-dasharray":"5 4"}:{})}));
  const note=(p,t)=>p.append(el("p",t,"font-size:13px;color:#405f70;line-height:1.7;margin:14px 0 0"));
@@ -258,7 +258,7 @@ function renderRegionDashboard(root,data,onCode){
  kpi("人口補正で全国上位10%相当",ratio(v.distributions.population[0],nPop),fmt(v.distributions.population[0])+" コード");
  intro.id="region-summary";intro.append(kpis);
  note(intro,"比較対象：最大 "+fmt(data.areaCount)+" 地域。各割合の分母は比較可能なコード数であり、算定件数全体の割合ではありません。");
- note(intro,"全国平均＝100。100より大きいほど平均より多く、100より小さいほど少ない。非公表・欠測値は除外するため、比較対象地域数はコードごとに異なります。算定回数の平均は比較可能地域の単純平均、人口補正の全国基準は比較可能地域の算定回数合計÷総人口×1万人です。");
+ note(intro,"全国平均＝100。100より大きいほど平均より多い。算定回数は比較可能地域の単純平均、人口補正は比較可能地域の算定回数合計÷総人口×1万人。非公表・欠測を含むコードの地域集計は比較対象から除外するため、比較対象地域数はコードごとに異なります。参考換算額の公開セル合算とは集計条件が異なります。");
  for(const [key,title] of Object.entries({rawHigh:"算定回数｜全国平均より多い TOP30",rawLow:"算定回数｜全国平均より少ない TOP30",populationHigh:"人口1万人当たり｜全国平均より多い TOP30",populationLow:"人口1万人当たり｜全国平均より少ない TOP30"})){
   const rows=data.top[key]||[],high=key.endsWith("High"),pop=key.startsWith("population");
   const p=panel(title,(pop?"人口1万人当たりの算定回数":"算定回数")+"の全国平均比。"+(high?"平均を超えるコードを指数の大きい順":"平均未満のコードを指数の小さい順")+"に表示。");
@@ -267,7 +267,7 @@ function renderRegionDashboard(root,data,onCode){
   const head=el("div",undefined,"display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px;font-size:12px;font-weight:700;color:#506a7b;margin-bottom:8px");head.append(el("span","診療報酬名・全国順位"),el("span","全国平均比"));p.append(head);
   const list=el("div",undefined,"display:grid;gap:12px");
   const row=(r,i)=>{const item=el("div",undefined,"border-bottom:1px solid #e8eef2;padding-bottom:10px;min-width:0");
-   const top=el("div",undefined,"display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px;align-items:start;font-size:14px;line-height:1.5");
+   const top=el("div",undefined,"display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px;align-items:start;font-size:15px;line-height:1.6");
    const name=el("div");name.append(button((i+1)+". "+r.name,r.code),el("div",r.code+" ｜ 全国 "+fmt(r.rank)+"位 / "+fmt(r.comparable??r.eligible)+"地域","font-size:12px;color:#627b8a;margin-top:4px"));
    top.append(name,el("strong",fmt(r.index),"font-size:17px;text-align:right;color:"+(high?"#087e75":"#466da6")));item.append(top);
    const track=el("div",undefined,"height:12px;background:#edf2f5;border-radius:3px;margin-top:7px;position:relative;overflow:hidden");
