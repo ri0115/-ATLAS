@@ -175,6 +175,8 @@ async function compareLoadMedicalMap(){
   const paths=[...xml.querySelectorAll("path[data-code]")];
   if(paths.length!==330||new Set(paths.map(x=>x.dataset.code)).size!==330)throw Error("境界図の地域数が一致しません。");
   const svg=document.importNode(xml.documentElement,true);
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  svg.style.overflow="hidden";
   $("compare-map-areas").replaceChildren(svg);
   compareBoundarySvg=svg;
   for(const path of svg.querySelectorAll("path[data-code]"))compareBindMedicalPath(path);
@@ -184,6 +186,9 @@ async function compareLoadMedicalMap(){
 }
 function compareZoomMedicalMap(svg,pref){
  const rootView=svg.getAttribute("data-original-viewbox")||svg.getAttribute("viewBox");
+ // Keep the selected geographic extent inside the SVG viewport, including adjacent paths.
+ svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+ svg.style.overflow="hidden";
  if(!svg.hasAttribute("data-original-viewbox"))svg.setAttribute("data-original-viewbox",rootView);
  if(!pref||pref==="JP"){svg.setAttribute("viewBox",rootView);return}
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;

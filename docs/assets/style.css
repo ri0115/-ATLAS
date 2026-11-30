@@ -332,3 +332,9 @@ main{padding-bottom:38px}
 .atlas-public-ui #region-dashboard .region-chart h3{overflow-wrap:anywhere}
 .atlas-public-ui #region-dashboard .region-chart button:focus-visible{outline:2px solid #117d81;outline-offset:3px}
 @media(max-width:720px){.atlas-public-ui #region-dashboard .region-chart{padding:14px!important}.atlas-public-ui #region-dashboard .region-chart-scroll:after{content:"左右にスクロールしてグラフ全体を確認";display:block;position:sticky;left:0;font-size:12px;color:#506a7b;margin-top:8px}.atlas-public-ui #region-dashboard .region-dashboard-grid{gap:12px!important}}
+
+/* Clip zoomed medical-area geometry to the map viewport; never paint across adjacent controls. */
+.atlas-public-ui #compare-map-areas{overflow:hidden;contain:paint;min-width:0;max-width:100%;isolation:isolate;box-sizing:border-box;height:clamp(300px,42vw,575px)}
+.atlas-public-ui #compare-map-areas>svg{display:block;flex:0 0 100%;width:100%;height:100%;min-width:0;max-width:100%;max-height:100%;overflow:hidden!important}
+.atlas-public-ui #compare-map-areas[hidden]{display:none!important}
+@media(max-width:690px){.atlas-public-ui #compare-map-areas{height:clamp(300px,95vw,440px)}}
