@@ -24,7 +24,7 @@ DISALLOWED_SUFFIXES = {
 WEB_SUFFIXES = {".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".webp", ".ico"}
 EXPECTED_SITE_FILES = {
     "index.html", "region/index.html", "region/ranking.js", "region/view.js", "region/connection.js", ".nojekyll",
-    "assets/style.css", "assets/app.js", "assets/public-manifest.json",
+    "assets/style.css", "assets/app.js", "assets/cluster.js", "assets/public-manifest.json",
     "assets/medical-areas-330.svg"
 }
 SENSITIVE = [

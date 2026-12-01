@@ -31,7 +31,9 @@ jobs:
       - name: Validate public release contents
         run: python3 scripts/check_public.py
       - name: Syntax-check public JS
-        run: node --check docs/assets/app.js
+        run: |
+          node --check docs/assets/app.js
+          node --check docs/assets/cluster.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Package only validated docs
