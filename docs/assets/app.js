@@ -283,30 +283,44 @@ function renderRegionDashboard(root,data,onCode){
   rows.slice(0,10).forEach((r,i)=>list.append(row(r,i)));p.append(list);note(p,"濃い縦線＝全国平均100。色付きの幅＝平均からの差。各グラフの横軸範囲：0〜"+fmt(max)+"。");
   if(rows.length>10){const detail=el("details",undefined,"margin-top:14px");detail.append(el("summary","11〜"+rows.length+"位を表示","font-size:14px;color:#126f76;cursor:pointer;font-weight:700"));const more=el("div",undefined,"display:grid;gap:12px;margin-top:14px");rows.slice(10).forEach((r,i)=>more.append(row(r,i+10)));detail.append(more);p.append(detail)}
  }
- for(const b of ["raw","population"]){
-  const bins=v.distributions[b],total=sum(bins),kind=b==="raw"?"算定回数":"人口1万人当たり";
-  const p=panel(kind+"｜全国順位の分布","横軸：比較可能な地域の中での順位を10区分。縦軸：その順位帯に入る診療報酬コード数。左ほど全国で上位。",true);
-  if(b==="raw")p.id="region-rank-distribution";if(!total){note(p,"比較可能なコードがありません。");continue}
-  const w=880,h=360,c=chart(p,w,h,kind+"の全国順位帯別コード数"),left=86,right=850,top=35,bottom=282,step=(right-left)/10,rawMax=Math.max(...bins,1);
-  const unit=Math.pow(10,Math.floor(Math.log10(rawMax/4))),tick=Math.max(1,Math.ceil(rawMax/4/unit)*unit),max=tick*4;
-  const y=n=>bottom-n/max*(bottom-top);
-  for(let j=0;j<=4;j++){const n=j*tick;line(c,left,y(n),right,y(n));label(c,left-10,y(n)+5,fmt(n),"end",14)}
-  label(c,left,18,"コード数（件）","start",15);
-  bins.forEach((n,i)=>{const x=left+i*step+9,bh=bottom-y(n);c.append(svg("rect",{x,y:y(n),width:step-18,height:bh,fill:i===0?"#117d81":"#559f9d",rx:3}));label(c,x+(step-18)/2,y(n)-7,fmt(n),"middle",14);label(c,x+(step-18)/2,bottom+22,(i*10)+"–"+((i+1)*10)+"%","middle",12)});
-  label(c,left,bottom+46,"全国上位","start",14);label(c,right,bottom+46,"全国下位","end",14);label(c,(left+right)/2,bottom+67,"全国順位の相対位置（%）","middle",15);
-  note(p,"全国上位10%相当： "+fmt(bins[0])+" 件（"+ratio(bins[0],total)+"）／ 比較可能な全 "+fmt(total)+" 件。相対順位は（順位−1）÷（比較対象地域数−1）で算出。同順位があるため各帯の件数は均等になりません。");
+ // Combine rank distributions to make the impact of population adjustment directly readable.
+ const dist=panel("全国の中で、どの程度上位の診療が多いか","比較できる診療報酬コードを全国順位で10帯に分類。棒の長さは各順位帯に入るコードの割合です。算定回数そのものではありません。",true);
+ dist.id="region-rank-distribution";
+ const raw=v.distributions.raw,pop=v.distributions.population;
+ const denomRaw=sum(raw),denomPop=sum(pop);
+ const summary=el("div",undefined,"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:16px");
+ for(const [label,bins,n,color] of [["算定回数で全国上位10%相当",raw,denomRaw,"#346d9a"],["人口補正後に全国上位10%相当",pop,denomPop,"#117d81"]]){
+  const card=el("div",undefined,"background:#f3f7f8;padding:14px;border-radius:8px");
+  card.append(el("div",label,"font-size:14px;font-weight:700;color:"+color),el("strong",ratio(bins[0],n),"display:block;font-size:28px;color:"+color),el("small",fmt(bins[0])+" / "+fmt(n)+" コード","font-size:13px;color:#506a7b"));summary.append(card)
  }
- const p=panel("算定回数と人口補正｜地域特性の比較","1点＝1診療報酬コード。横軸は算定回数指数、縦軸は人口1万人当たり指数。両方とも全国平均100。",true);
- p.id="region-scatter";const points=v.scatter||[];
- if(points.length){
-  const c=chart(p,880,510,"算定回数指数と人口補正指数の散布図"),left=95,right=840,top=40,bottom=435,scale=n=>Math.log1p(Math.max(0,n)),max=Math.max(scale(100),...points.flatMap(r=>[scale(r.raw),scale(r.population)])),x=n=>left+scale(n)/max*(right-left),y=n=>bottom-scale(n)/max*(bottom-top);
-  const ticks=[0,1,10,100,1000,10000,100000,1000000].filter(n=>scale(n)<=max);
-  for(const n of ticks){line(c,x(n),top,x(n),bottom,n===100);line(c,left,y(n),right,y(n),n===100);label(c,x(n),bottom+22,fmt(n),"middle",13);label(c,left-10,y(n)+5,fmt(n),"end",13)}
-  label(c,(left+right)/2,495,"算定回数指数（全国平均100）","middle",15);label(c,left,20,"人口1万人当たり指数（全国平均100）","start",15);
-  for(const r of points){const node=svg("circle",{cx:x(r.raw),cy:y(r.population),r:4,fill:r.population>=100?"#168e86":"#6588b8",opacity:.68});const t=svg("title",{});t.textContent=r.name+"｜算定回数 "+fmt(r.raw)+"｜人口補正 "+fmt(r.population);node.append(t);if(onCode){node.setAttribute("tabindex","0");node.setAttribute("role","button");node.setAttribute("aria-label",t.textContent);node.style.cursor="pointer";node.addEventListener("click",()=>onCode(r.code));node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onCode(r.code)}})}c.append(node)}
-  note(p,"右上：両指標が平均超過 ／ 左上：人口補正後のみ平均超過 ／ 右下：算定回数のみ平均超過 ／ 左下：両指標が平均未満。破線＝100、軸は log(1＋指数)。緑＝人口補正100以上、青＝100未満。");
-  note(p,"表示 "+fmt(points.length)+" / "+fmt(v.scatterTotal)+" コード（抽出表示）。点を選ぶと個別の診療報酬詳細へ移動します。");
- }else note(p,"人口補正が可能なコードがありません。");
+ dist.append(summary);
+ const legend=el("div",undefined,"display:flex;flex-wrap:wrap;gap:18px;margin:12px 0;font-size:14px");
+ for(const [color,name] of [["#346d9a","算定回数"],["#117d81","人口1万人当たり"]]){const item=el("span",undefined,"display:flex;align-items:center;gap:6px");item.append(el("i",undefined,"width:14px;height:14px;border-radius:3px;background:"+color),el("span",name));legend.append(item)}dist.append(legend);
+ const maxShare=Math.max(0.1,...raw.map(x=>denomRaw?x/denomRaw:0),...pop.map(x=>denomPop?x/denomPop:0));
+ const band=el("div",undefined,"display:grid;gap:10px");
+ for(let i=0;i<10;i++){
+  const row=el("div",undefined,"display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center");
+  row.append(el("span",i===0?"上位0–10%":i===9?"下位10%":i*10+"–"+(i+1)*10+"%","font-size:13px;font-weight:700;color:#405f70"));
+  const pair=el("div",undefined,"display:grid;gap:5px");
+  for(const [n,d,color] of [[raw[i],denomRaw,"#346d9a"],[pop[i],denomPop,"#117d81"]]){
+   const line=el("div",undefined,"display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center");
+   const track=el("div",undefined,"background:#edf2f5;height:13px;border-radius:3px;overflow:hidden");track.append(el("div",undefined,"height:100%;background:"+color+";width:"+(d?n/d/maxShare*100:0)+"%"));line.append(track,el("span",ratio(n,d)+" / "+fmt(n)+"件","font-size:12px;text-align:right;white-space:nowrap"));pair.append(line)
+  }row.append(pair);band.append(row)
+ }dist.append(band);
+ note(dist,"読み方：人口補正後の上位帯が厚ければ、地域の人口規模を考慮しても全国上位に位置する診療行為が多い傾向です。各帯の分母は指標ごとの比較可能コード数。相対順位は（順位−1）÷（比較対象地域数−1）。同順位・欠測の影響を受けます。");
+ // The previous raw-vs-population scatter mainly reflected the population denominator.
+ const p=panel("人口を考慮すると、どの診療分野が全国平均を上回るか","区分別の比較可能コードのうち、人口1万人当たり算定回数が全国平均を超える割合。件数や金額の構成比ではありません。",true);
+ p.id="region-scatter";
+ const sortedCategories=[...v.categories].filter(r=>r.populationComparable>0).sort((a,b)=>b.abovePopulation/b.populationComparable-a.abovePopulation/a.populationComparable);
+ for(const r of sortedCategories){
+  const row=el("div",undefined,"display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;margin:12px 0;align-items:center");
+  const label=el("div",r.category.replace("_"," "),"font-size:14px;font-weight:700;color:#183b50");
+  const detail=el("span",ratio(r.abovePopulation,r.populationComparable),"font-size:16px;font-weight:700;text-align:right;color:#117d81");
+  const track=el("div",undefined,"grid-column:1/-1;height:14px;background:#edf2f5;border-radius:4px;overflow:hidden");track.append(el("div",undefined,"height:100%;background:#117d81;width:"+(100*r.abovePopulation/r.populationComparable)+"%"));
+  row.append(label,detail,track,el("small",fmt(r.abovePopulation)+" / "+fmt(r.populationComparable)+" コードが全国平均超過","grid-column:1/-1;font-size:12px;color:#506a7b"));p.append(row)
+ }
+ if(!sortedCategories.length)note(p,"比較可能な診療報酬コードがありません。");
+ note(p,"読み方：割合の高い区分ほど、人口規模を考慮しても全国平均より多く算定される診療行為が多い傾向です。個別の診療行為は上のTOP30・検索で確認できます。");
  const q=panel("診療報酬区分別｜全国平均を上回るコードの割合","各区分の比較可能なコードのうち、全国平均比が100を超えるコードの割合。算定金額の構成比ではありません。",true);
  const wrap=el("div",undefined,"overflow:auto");const table=el("table",undefined,"width:100%;border-collapse:collapse;font-size:14px;min-width:520px");const th=el("tr");for(const t of ["区分","算定回数：平均超過 / 比較可能","人口補正：平均超過 / 比較可能"])th.append(el("th",t,"text-align:left;padding:12px;background:#eef4f6;border-bottom:1px solid #dce6eb"));table.append(th);
  for(const r of v.categories){const tr=el("tr");tr.append(el("td",r.category,"padding:12px;border-bottom:1px solid #e5edf1"));for(const [n,d,color] of [[r.aboveRaw,r.codes,"#168e86"],[r.abovePopulation,r.populationComparable,"#6588b8"]]){const td=el("td",undefined,"padding:12px;border-bottom:1px solid #e5edf1");td.append(el("strong",ratio(n,d)+"（"+fmt(n)+" / "+fmt(d)+"）","font-size:14px"));const track=el("div",undefined,"height:8px;margin-top:6px;border-radius:3px;background:#edf2f5");if(d)track.append(el("div",undefined,"height:100%;border-radius:3px;background:"+color+";width:"+Math.min(100,n/d*100)+"%"));td.append(track);tr.append(td)}table.append(tr)}
@@ -648,7 +662,7 @@ function createRegionDashboardController({root,status,api,onCode}){
     createRegionPeerComparison({parent:composition,baseData:category,context:{region,scope,grain},api,signal:c.signal,palette:CATEGORY_PALETTE});return true;
    }).catch(e=>{if(!c.signal.aborted&&v===version)composition.textContent="参考換算額構成の取得エラー："+e.message;return false});
 
-   const nav=document.createElement("nav");nav.setAttribute("aria-label","地域分析内の移動");nav.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f1f6f7;border-radius:8px";for(const [id,label] of [["region-summary","概要"],["region-code-search","診療報酬検索"],["region-composition","診療構成・LQ"],["region-peer-compare","地域間比較"],["region-count-rank","TOP30"],["region-rank-distribution","順位分布"],["region-scatter","散布図"],["special-status","参考換算額TOP100"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="padding:8px 12px;background:white;border:1px solid #ccdbe3;border-radius:6px;font-size:13px;color:#183b50;cursor:pointer";b.addEventListener("click",()=>{const target=$(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});else status.textContent="対象の分析は読み込み中か未取得です。"});nav.append(b)}root.insertBefore(nav,root.children[0]||null);
+   const nav=document.createElement("nav");nav.setAttribute("aria-label","地域分析内の移動");nav.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f1f6f7;border-radius:8px";for(const [id,label] of [["region-summary","概要"],["region-code-search","診療報酬検索"],["region-composition","診療構成・LQ"],["region-peer-compare","地域間比較"],["region-count-rank","TOP30"],["region-rank-distribution","全国順位帯"],["region-scatter","人口補正・診療分野"],["special-status","参考換算額TOP100"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="padding:8px 12px;background:white;border:1px solid #ccdbe3;border-radius:6px;font-size:13px;color:#183b50;cursor:pointer";b.addEventListener("click",()=>{const target=$(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});else status.textContent="対象の分析は読み込み中か未取得です。"});nav.append(b)}root.insertBefore(nav,root.children[0]||null);
    status.textContent=d.regionName+"｜比較可能 "+d.visuals.comparableCodes.toLocaleString("ja-JP")+" コード";
    const compositionOk=await compositionTask;if(c.signal.aborted||v!==version)return false;if(!compositionOk)status.textContent+=" ｜ 算定回数は取得済み・参考換算額構成は取得失敗";return compositionOk===true;
   }catch(e){if(!c.signal.aborted&&v===version){root.replaceChildren();status.textContent="地域プロファイル取得エラー："+e.message}return false}
