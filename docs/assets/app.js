@@ -479,6 +479,7 @@ function renderRegionComposition(panel,d,palette){
 function regionCompareMetric(row,data,metric){
  if(!row||!Number.isFinite(row.amount)||row.amount<0)return null;
  if(metric==="lq")return Number.isFinite(row.nationalShare)&&row.nationalShare>0&&Number.isFinite(row.lq)&&row.lq>=0?row.lq:null;
+ if(metric==="nationalIndex")return Number.isFinite(row.nationalIndex)&&row.nationalIndex>=0?row.nationalIndex:null;
  if(metric==="share")return Number.isFinite(data.total?.amount)&&data.total.amount>0?row.amount/data.total.amount*100:null;
  if(metric==="perCapita")return Number.isFinite(data.population)&&data.population>0?row.amount/data.population:null;
  return null;
@@ -536,11 +537,12 @@ function createRegionPeerComparison({parent,baseData,context,api,signal,palette}
  const option=(value,name)=>{const x=el("option",name);x.value=value;return x};
  pref.append(option("","都道府県を選択"));pref.disabled=true;field("比較する都道府県",pref);
  if(context.grain==="secondary"){area.append(option("","医療圏を選択"));area.disabled=true;field("比較する二次医療圏",area)}
- for(const [v,n] of [["lq","地域特化指数（LQ）"],["share","参考換算額構成比（%）"],["perCapita","人口1人当たり参考換算額（円）"]])metric.append(option(v,n));field("比較指標",metric);
+ for(const [v,n] of [["nationalIndex","人口当たり参考換算額指数（全国100）"],["lq","地域特化指数（LQ）"],["share","参考換算額構成比（%）"],["perCapita","人口1人当たり参考換算額（円）"]])metric.append(option(v,n));field("比較指標",metric);
  const add=el("button","比較地域を追加","padding:11px;border:0;border-radius:6px;background:#117d81;color:#fff;font-weight:700;cursor:pointer");add.type="submit";add.disabled=true;form.append(add);panel.append(form);
  const status=el("p","地域一覧を取得中…","font-size:13px;color:#506a7b;margin:12px 0");status.setAttribute("role","status");panel.append(status);
  const legend=el("div",undefined,"display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:13px;color:#405f70");panel.append(legend);
  const wrap=el("div",undefined,"overflow:auto;max-width:100%");panel.append(wrap);
+ const barPanel=el("div",undefined,"margin:16px 0;min-width:0");barPanel.id="region-peer-bars";panel.insertBefore(barPanel,wrap);
  const entries=new Map([[context.region,baseData]]),categories=Object.keys(palette);
  let disposed=false,areaRequest=null,loadRequest=null,areaVersion=0,busy=false;
  let nearButton=null,nearBusy=false;
@@ -551,8 +553,8 @@ function createRegionPeerComparison({parent,baseData,context,api,signal,palette}
  function render(){
   wrap.replaceChildren();legend.replaceChildren();const m=metric.value||"lq";
   const all=[...entries.values()];const max=Math.max(0,...all.flatMap(d=>categories.map(k=>regionCompareMetric(d.rows.find(r=>r.category===k),d,m)??0)));
-  const samples=m==="lq"?[[.25,"0.25倍以下"],[.5,"0.5倍"],[1,"1倍（全国基準）"],[2,"2倍"],[4,"4倍以上"]]:[[0,"0"],[max/2,fmt(max/2,m==="perCapita"?0:2)],[max,fmt(max,m==="perCapita"?0:2)+(m==="share"?"%":"円")]];
-  for(const [v,label] of samples){const color=regionCompareColor(v,m,max);legend.append(el("span",label,"padding:6px 8px;border:1px solid #dce6eb;border-radius:4px;background:"+color.bg+";color:"+color.fg))}
+  const samples=m==="nationalIndex"?[[25,"25以下"],[50,"50"],[100,"100（全国）"],[200,"200"],[400,"400以上"]]:m==="lq"?[[.25,"0.25倍以下"],[.5,"0.5倍"],[1,"1倍（全国基準）"],[2,"2倍"],[4,"4倍以上"]]:[[0,"0"],[max/2,fmt(max/2,m==="perCapita"?0:2)],[max,fmt(max,m==="perCapita"?0:2)+(m==="share"?"%":"円")]];
+  for(const [v,label] of samples){const color=regionCompareColor(m==="nationalIndex"?v/100:v,m==="nationalIndex"?"lq":m,max);legend.append(el("span",label,"padding:6px 8px;border:1px solid #dce6eb;border-radius:4px;background:"+color.bg+";color:"+color.fg))}
   legend.append(el("span","— 比較不能","padding:6px 8px;background:#f0f2f4;color:#697c88;border-radius:4px"));
   const table=el("table",undefined,"width:100%;min-width:"+Math.max(450,210+entries.size*150)+"px;border-collapse:separate;border-spacing:4px;font-size:14px;table-layout:fixed");
   const head=el("tr");head.append(el("th","診療報酬区分","text-align:left;width:185px;padding:9px;color:#183b50"));
@@ -562,11 +564,22 @@ function createRegionPeerComparison({parent,baseData,context,api,signal,palette}
   const totals=el("tr");totals.append(el("th","参考換算額合計","text-align:left;padding:8px;color:#183b50"));
   for(const d of all)totals.append(el("td",Number.isFinite(d.total?.amount)?fmt(d.total.amount/1e8)+" 億円":"—","padding:9px;text-align:center;font-weight:700;background:#f3f6f8;border-radius:4px"));table.append(totals);
   for(const cat of categories){const tr=el("tr");tr.append(el("th",cat.replace("_"," "),"text-align:left;padding:8px;color:#183b50;overflow-wrap:anywhere"));
-   for(const d of all){const value=regionCompareMetric(d.rows.find(r=>r.category===cat),d,m),c=regionCompareColor(value,m,max);
-    const label=value===null?"—":fmt(value,m==="perCapita"?0:2)+(m==="lq"?"倍":m==="share"?"%":"円");
+   for(const d of all){const value=regionCompareMetric(d.rows.find(r=>r.category===cat),d,m),c=regionCompareColor(m==="nationalIndex"&&value!==null?value/100:value,m==="nationalIndex"?"lq":m,max);
+    const label=value===null?"—":fmt(value,m==="perCapita"?0:2)+(m==="lq"?"倍":m==="share"?"%":m==="nationalIndex"?"":"円");
     const td=el("td",label,"padding:10px;text-align:center;font-weight:700;border-radius:4px;border:1px solid #e0e7ec;background:"+c.bg+";color:"+c.fg);td.title=(d.name||"地域")+"｜"+cat.replace("_"," ")+"｜"+label;tr.append(td)}table.append(tr)}
   wrap.append(table);
-  legend.append(el("span",m==="lq"?"緑：全国より構成比が大きい／青：小さい。色の範囲は0.25～4倍に固定。":"色の濃さは現在の比較表全体で共通の最大値を基準に表示。","flex-basis:100%;line-height:1.6"));
+  barPanel.replaceChildren();barPanel.append(el("h4","選択区分の地域比較","font-size:16px;color:#183b50;margin:0 0 8px"));
+  const pickCat=el("select",undefined,style);for(const cat of categories)pickCat.append(option(cat,cat.replace("_"," ")));pickCat.value=barPanel.dataset.category||categories[0];
+  const bars=el("div",undefined,"display:grid;gap:10px;margin:12px 0");
+  function drawBars(){
+   barPanel.dataset.category=pickCat.value;bars.replaceChildren();
+   const vals=[...entries].map(([code,d])=>({name:d.name||code,value:regionCompareMetric(d.rows.find(r=>r.category===pickCat.value),d,m),base:code===context.region}));
+   const benchmark=m==="nationalIndex"?100:m==="lq"?1:null;
+   if(benchmark!==null)vals.push({name:"全国基準",value:benchmark,reference:true});
+   const bound=Math.max(1,...vals.map(r=>r.value??0));
+   for(const r of vals){const row=el("div",undefined,"display:grid;gap:5px");const top=el("div",undefined,"display:flex;justify-content:space-between;gap:8px;font-size:14px");top.append(el("strong",r.name),el("span",r.value===null?"—":fmt(r.value,m==="perCapita"?0:2)+(m==="lq"?"倍":m==="share"?"%":m==="perCapita"?"円":"")));const track=el("div",undefined,"height:14px;background:#edf2f5;border-radius:4px;overflow:hidden");if(r.value!==null)track.append(el("div",undefined,"height:100%;background:"+(r.reference?"#a3b0b8":r.base?"#117d81":"#6588b8")+";width:"+(100*r.value/bound)+"%"));row.append(top,track);bars.append(row)}
+  }pickCat.addEventListener("change",drawBars);barPanel.append(pickCat,bars);drawBars();
+  legend.append(el("span",m==="nationalIndex"?"緑：全国100超過／青：100未満。色範囲25〜400固定。":m==="lq"?"緑：全国より構成比が大きい／青：小さい。色の範囲は0.25～4倍に固定。":"色の濃さは現在の比較表全体で共通の最大値を基準に表示。","flex-basis:100%;line-height:1.6"));
  }
  metric.addEventListener("change",render);
  pref.addEventListener("change",async()=>{
@@ -639,6 +652,54 @@ function validateRegionHighlights(d,region,scope,grain){
  if(!Array.isArray(v.scatter)||v.scatter.length>500||!count(v.scatterTotal)||v.scatterTotal!==sum(pop)||v.scatter.length>v.scatterTotal||v.scatter.some(r=>!/^\d{9}$/.test(r.code)||typeof r.name!=="string"||!finite(r.raw)||!finite(r.population)||r.raw<0||r.population<0))fail();
  return d;
 }
+
+function renderRegionVisualOverview(parent,highlights,d,palette){
+ const node=(tag,t,css)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(css)e.style.cssText=css;return e};
+ const fmt=(x,n=1)=>Number.isFinite(x)?x.toLocaleString("ja-JP",{maximumFractionDigits:n}):"—";
+ const valid=x=>Number.isFinite(x)&&x>=0;
+ const counts=new Map(highlights.visuals.categories.map(r=>[r.category,r]));
+ const money=new Map(d.rows.map(r=>[r.category,r]));
+ const rows=[...new Set([...Object.keys(palette),...counts.keys(),...money.keys()])].map(category=>{
+  const c=counts.get(category),m=money.get(category);
+  return {category,raw:c?.codes>0?100*c.aboveRaw/c.codes:null,pop:c?.populationComparable>0?100*c.abovePopulation/c.populationComparable:null,rawN:c?.codes,popN:c?.populationComparable,amount:valid(m?.amount)?m.amount:null,index:valid(m?.nationalIndex)?m.nationalIndex:null,lq:valid(m?.lq)&&m.nationalShare>0?m.lq:null}
+ });
+ const name=r=>r.category.replace("_"," ");
+ const section=node("section",undefined,"grid-column:1/-1;min-width:0;margin-bottom:24px;padding:0 0 20px;border-bottom:1px solid #dce6eb");
+ section.id="region-visual-overview";section.append(node("h3","この地域の診療特性｜4つの視点","font-size:22px;color:#183b50;margin:0 0 8px"),node("p","全国より多い診療行為の広がりと、参考換算額の規模・構成を別々に見る。医療の質や充足度の評価ではありません。","font-size:14px;color:#506a7b;line-height:1.8"));
+ const cards=node("div",undefined,"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:16px 0 24px");
+ for(const [key,label,suffix,desc] of [["raw","算定回数｜平均超過割合が最高","%","比較可能なコードに占める割合"],["pop","人口補正｜平均超過割合が最高","%","人口1万人当たりの算定回数"],["amount","参考換算額が最大","億円","公表値による参考換算額"],["lq","地域特化指数が最高","倍","全国の金額構成比＝1"]]){
+  const best=rows.filter(r=>valid(r[key])).sort((a,b)=>b[key]-a[key]||a.category.localeCompare(b.category))[0];
+  const card=node("article",undefined,"border:1px solid #dce6eb;border-top:4px solid "+(palette[best?.category]||"#117d81")+";border-radius:9px;padding:15px;background:#f7fafb;min-width:0");
+  card.append(node("div",label,"font-size:13px;font-weight:700;color:#506a7b"),node("div",best?name(best):"比較不能","font-size:18px;font-weight:700;margin:8px 0;color:#183b50"),node("strong",best?fmt(key==="amount"?best[key]/1e8:best[key],2)+" "+suffix:"—","font-size:28px;color:#117d81;display:block"),node("small",desc+(best&&key==="raw"?" / "+fmt(best.rawN,0)+"コード":best&&key==="pop"?" / "+fmt(best.popN,0)+"コード":""),"font-size:12px;color:#506a7b"));cards.append(card)
+ }section.append(cards);
+ const heat=node("section");heat.id="region-category-heatmap";heat.append(node("h3","診療分野別ヒートマップ","font-size:20px;color:#183b50"),node("p","左2列は全国平均を超えるコードの割合（0〜100%）。右2列は参考換算額の人口当たり全国平均比とLQ。異なる尺度を混同しないよう列ごとに基準を表示します。","font-size:14px;color:#506a7b;line-height:1.7"));
+ const wrap=node("div",undefined,"overflow:auto;max-width:100%"),table=node("table",undefined,"width:100%;min-width:660px;border-collapse:separate;border-spacing:4px;font-size:14px;table-layout:fixed");
+ const header=node("tr");for(const title of ["診療報酬区分","算定回数｜平均超過割合","人口補正｜平均超過割合","金額｜人口当たり指数（100基準）","金額｜LQ（1基準）"])header.append(node("th",title,"padding:10px;background:#eef4f6;color:#183b50;overflow-wrap:anywhere"));table.append(header);
+ for(const r of rows){const tr=node("tr");tr.append(node("th",name(r),"text-align:left;padding:8px;color:#183b50;overflow-wrap:anywhere"));for(const k of ["raw","pop","index","lq"]){const x=r[k],c=regionCompareColor(x===null?null:k==="index"?x/100:x,k==="index"||k==="lq"?"lq":"share",100);const td=node("td",x===null?"—":fmt(x,2)+(k==="raw"||k==="pop"?"%":k==="lq"?"倍":""),"text-align:center;font-weight:700;padding:10px;border:1px solid #e0e7ec;border-radius:4px;background:"+c.bg+";color:"+c.fg);if(k==="raw"||k==="pop")td.title="比較可能 "+fmt(k==="raw"?r.rawN:r.popN,0)+" コード";tr.append(td)}table.append(tr)}
+ wrap.append(table);heat.append(wrap,node("p","左2列：濃い緑ほど割合が高い（0〜100%固定）。右2列：緑＝全国基準超過、青＝基準未満、白＝基準付近（色範囲0.25〜4倍固定）。灰色＝比較不能。","font-size:13px;line-height:1.7;color:#506a7b"));section.append(heat);
+ const quad=node("section",undefined,"margin-top:24px");quad.id="region-quadrant";quad.append(node("h3","診療分野の4象限｜人口当たり金額 × 地域特化","font-size:20px;color:#183b50"),node("p","横軸は人口1人当たり参考換算額の全国平均比、縦軸は参考換算額のLQ。円の面積は地域内の参考換算額に比例します。件数ではなく金額の指標です。","font-size:14px;color:#506a7b;line-height:1.7"));
+ const points=rows.filter(r=>valid(r.index)&&valid(r.lq)&&r.amount>0);
+ if(points.length){
+  const svg=(tag,attrs,t)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(t!==undefined)e.textContent=t;return e};
+  const w=760,h=460,L=75,R=725,T=40,B=390,c=svg("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":"参考換算額の人口当たり全国平均比と地域特化指数の4象限図"});c.style.cssText="width:100%;min-width:580px;height:auto;display:block";
+  const logs=points.flatMap(r=>[r.index>0?Math.log2(r.index/100):0,r.lq>0?Math.log2(r.lq):0]),extent=Math.max(2,Math.ceil(Math.max(...logs.map(Math.abs))));
+  const scale=v=>v>0?Math.max(-extent,Math.min(extent,Math.log2(v))):-extent;
+  const x=v=>L+(scale(v/100)+extent)/(2*extent)*(R-L),y=v=>B-(scale(v)+extent)/(2*extent)*(B-T),cx=x(100),cy=y(1);
+  c.append(svg("rect",{x:L,y:T,width:cx-L,height:cy-T,fill:"#f1f5fa"}),svg("rect",{x:cx,y:T,width:R-cx,height:cy-T,fill:"#e1f2ee"}),svg("rect",{x:L,y:cy,width:cx-L,height:B-cy,fill:"#f1f3f5"}),svg("rect",{x:cx,y:cy,width:R-cx,height:B-cy,fill:"#f4f7f8"}));
+  for(const [a,b,t] of [[L+10,T+18,"構成比が高い"],[cx+10,T+18,"人口当たりも構成比も高い"],[L+10,B-10,"両指標が低い"],[cx+10,B-10,"人口当たり金額が高い"]])c.append(svg("text",{x:a,y:b,fill:"#506a7b","font-size":12},t));
+  c.append(svg("line",{x1:cx,y1:T,x2:cx,y2:B,stroke:"#526e7d","stroke-dasharray":"5 4"}),svg("line",{x1:L,y1:cy,x2:R,y2:cy,stroke:"#526e7d","stroke-dasharray":"5 4"}));
+  for(const t of [-extent,-extent/2,0,extent/2,extent]){const f=Math.pow(2,t);c.append(svg("text",{x:x(f*100),y:B+20,"text-anchor":"middle","font-size":12,fill:"#29495b"},fmt(f*100,1)),svg("text",{x:L-9,y:y(f)+4,"text-anchor":"end","font-size":12,fill:"#29495b"},fmt(f,2)))}
+  c.append(svg("text",{x:(L+R)/2,y:435,"text-anchor":"middle","font-size":14,fill:"#29495b"},"人口当たり参考換算額指数（全国100）"),svg("text",{x:L,y:20,"font-size":14,fill:"#29495b"},"LQ（全国1倍）"));
+  const selected=node("p","円または区分名を選択すると詳細を表示します。","background:#f3f7f8;padding:12px;border-radius:6px;font-size:14px;color:#183b50");selected.setAttribute("aria-live","polite");
+  const detail=r=>{selected.textContent=name(r)+"｜人口当たり指数 "+fmt(r.index,2)+"｜LQ "+fmt(r.lq,2)+"倍｜参考換算額 "+fmt(r.amount/1e8,2)+"億円"};
+  const max=Math.max(...points.map(r=>r.amount));
+  for(const r of [...points].sort((a,b)=>b.amount-a.amount)){const circle=svg("circle",{cx:x(r.index),cy:y(r.lq),r:25*Math.sqrt(r.amount/max),fill:palette[r.category]||"#819aa7",opacity:.8,stroke:"#fff","stroke-width":1,tabindex:0,role:"button","aria-label":name(r)+" "+fmt(r.index,2)+" LQ "+fmt(r.lq,2)});circle.style.cursor="pointer";circle.append(svg("title",{},name(r)));circle.addEventListener("click",()=>detail(r));circle.addEventListener("focus",()=>detail(r));circle.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();detail(r)}});c.append(circle)}
+  const chart=node("div",undefined,"overflow:auto;max-width:100%");chart.append(c);quad.append(chart,selected);
+  const legends=node("div",undefined,"display:flex;flex-wrap:wrap;gap:6px");for(const r of points){const b=node("button",name(r),"font-size:12px;border:1px solid #dce6eb;border-left:5px solid "+(palette[r.category]||"#819aa7")+";background:#fff;border-radius:5px;padding:6px 9px;cursor:pointer");b.type="button";b.addEventListener("click",()=>detail(r));legends.append(b)}quad.append(legends,node("p","両軸は対数表示。全国基準は100・1。金額0または比較不能の区分は円を描画しません。指標は同じ参考換算額に由来するため、統計的に独立ではありません。","font-size:13px;color:#506a7b;line-height:1.7"))
+ }else quad.append(node("p","比較可能な区分がありません。"));
+ section.append(quad);parent.prepend(section);
+}
+
 function createRegionDashboardController({root,status,api,onCode}){
  let request=null,version=0;
  function reset(){version++;request?.abort();request=null;root.replaceChildren();status.textContent="データ未取得";}
@@ -659,10 +720,11 @@ function createRegionDashboardController({root,status,api,onCode}){
     if(c.signal.aborted||v!==version)return;
     if(category.scope!==scope||category.grain!==grain||(category.region!=null&&String(category.region)!==region))throw Error("地域または集計条件が一致しません");
     renderRegionComposition(composition,category,CATEGORY_PALETTE);
+    renderRegionVisualOverview(composition,d,category,CATEGORY_PALETTE);
     createRegionPeerComparison({parent:composition,baseData:category,context:{region,scope,grain},api,signal:c.signal,palette:CATEGORY_PALETTE});return true;
    }).catch(e=>{if(!c.signal.aborted&&v===version)composition.textContent="参考換算額構成の取得エラー："+e.message;return false});
 
-   const nav=document.createElement("nav");nav.setAttribute("aria-label","地域分析内の移動");nav.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f1f6f7;border-radius:8px";for(const [id,label] of [["region-summary","概要"],["region-code-search","診療報酬検索"],["region-composition","診療構成・LQ"],["region-peer-compare","地域間比較"],["region-count-rank","TOP30"],["region-rank-distribution","全国順位帯"],["region-scatter","人口補正・診療分野"],["special-status","参考換算額TOP100"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="padding:8px 12px;background:white;border:1px solid #ccdbe3;border-radius:6px;font-size:13px;color:#183b50;cursor:pointer";b.addEventListener("click",()=>{const target=$(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});else status.textContent="対象の分析は読み込み中か未取得です。"});nav.append(b)}root.insertBefore(nav,root.children[0]||null);
+   const nav=document.createElement("nav");nav.setAttribute("aria-label","地域分析内の移動");nav.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f1f6f7;border-radius:8px";for(const [id,label] of [["region-summary","概要"],["region-visual-overview","特徴サマリー"],["region-category-heatmap","区分ヒートマップ"],["region-quadrant","4象限"],["region-code-search","診療報酬検索"],["region-composition","診療構成・LQ"],["region-peer-compare","地域間比較"],["region-count-rank","TOP30"],["region-rank-distribution","全国順位帯"],["region-scatter","人口補正・診療分野"],["special-status","参考換算額TOP100"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="padding:8px 12px;background:white;border:1px solid #ccdbe3;border-radius:6px;font-size:13px;color:#183b50;cursor:pointer";b.addEventListener("click",()=>{const target=$(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});else status.textContent="対象の分析は読み込み中か未取得です。"});nav.append(b)}root.insertBefore(nav,root.children[0]||null);
    status.textContent=d.regionName+"｜比較可能 "+d.visuals.comparableCodes.toLocaleString("ja-JP")+" コード";
    const compositionOk=await compositionTask;if(c.signal.aborted||v!==version)return false;if(!compositionOk)status.textContent+=" ｜ 算定回数は取得済み・参考換算額構成は取得失敗";return compositionOk===true;
   }catch(e){if(!c.signal.aborted&&v===version){root.replaceChildren();status.textContent="地域プロファイル取得エラー："+e.message}return false}
