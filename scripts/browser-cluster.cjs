@@ -70,7 +70,10 @@ function fixture(scope){
  await page.locator("#cluster-scope").selectOption("exclude");fail=true;await page.locator("#cluster-fetch").click();await page.waitForFunction(()=>document.querySelector("#cluster-status").textContent.includes("取得エラー"));
  fail=false;await page.locator("#cluster-fetch").click();await page.locator(".cluster-map svg").waitFor();
  await page.locator("#cluster-scope").selectOption("include");expired=true;await page.locator("#cluster-fetch").click();await page.locator("#cover-enter").waitFor({state:"visible"});
- assert.equal(await page.locator(".cluster-map svg").count(),0);assert.deepEqual(errors,[]);assert.equal(requests.filter(p=>p==="/v1/region-cluster").length,4);
+ assert.equal(await page.locator(".cluster-map svg").count(),0);
+ const cover=await page.evaluate(async()=>{const image=document.querySelector("#atlas-cover .cover-map-frame img");await image.decode();return {width:document.documentElement.scrollWidth,viewport:innerWidth,map:image.naturalWidth,title:document.querySelector("#cover-title").textContent,button:document.querySelector("#cover-enter").getBoundingClientRect().height,columns:getComputedStyle(document.querySelector(".cover-editorial-grid")).gridTemplateColumns.split(" ").length}});
+ assert.ok(cover.width<=cover.viewport+2&&cover.map>0&&cover.title.includes("ATLAS")&&cover.button>=44,JSON.stringify(cover));assert.equal(cover.columns,viewport.width>780?2:1);
+ console.log("ATLAS_COVER_PASS "+JSON.stringify({viewport,cover}));assert.deepEqual(errors,[]);assert.equal(requests.filter(p=>p==="/v1/region-cluster").length,4);
  console.log("ATLAS_CLUSTER_BROWSER_PASS "+JSON.stringify({viewport,layout,synthetic:true,liveAuth:false}));await page.close();
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

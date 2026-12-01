@@ -434,3 +434,55 @@ main{padding-bottom:38px}
 .atlas-public-ui .app-tab-copy strong{font-size:16px}
 .atlas-public-ui .app-tab-copy small{font-size:13px}
 }
+
+/* Editorial data-atlas cover. Entirely public geography, no analytical values. */
+.atlas-public-ui #atlas-cover{background:#f8faf9;color:#20394b;min-height:100svh}
+.atlas-public-ui #atlas-cover .atlas-cover-header{background:transparent;color:#20394b;border-bottom:1px solid #d4e0e1;padding:20px clamp(22px,5vw,84px);max-width:1600px;margin:auto}
+.atlas-public-ui #atlas-cover .cover-edition{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.11em;font-size:16px}
+.atlas-public-ui #atlas-cover .cover-brand-mark{display:grid;place-items:center;width:38px;height:38px;background:#14374a;color:white;font-size:25px;font-weight:800;line-height:1;letter-spacing:0}
+.atlas-public-ui #atlas-cover .cover-edition small{font-size:9px;letter-spacing:.13em;color:#506a74}
+.atlas-public-ui #atlas-cover .cover-edition-date{font-size:12px;color:#465f6d;text-align:right}
+.atlas-public-ui #atlas-cover .cover-edition-date span{display:block;font-weight:700;font-size:14px}
+.atlas-public-ui #atlas-cover .atlas-cover-main{max-width:1440px;padding:clamp(25px,4vw,64px) clamp(22px,5vw,72px) 24px}
+.atlas-public-ui #atlas-cover .cover-editorial-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,76px);align-items:center}
+.atlas-public-ui #atlas-cover .cover-editorial-copy{min-width:0}
+.atlas-public-ui #atlas-cover .cover-volume{display:flex;justify-content:space-between;gap:8px;max-width:450px;padding-bottom:13px;border-bottom:1px solid #b9cdce;color:#456b70;font-size:11px;font-weight:700;letter-spacing:.09em}
+.atlas-public-ui #atlas-cover #cover-title{margin:26px 0 22px;line-height:1.02;letter-spacing:-.05em;color:#16394c;font-weight:800}
+.atlas-public-ui #atlas-cover #cover-title>span{display:block;font-size:clamp(30px,4.6vw,62px);letter-spacing:.02em;line-height:1.25}
+.atlas-public-ui #atlas-cover #cover-title strong{display:block;font-size:clamp(72px,9vw,138px);letter-spacing:-.075em;font-weight:800;font-family:Arial,"Helvetica Neue",sans-serif;white-space:nowrap}
+.atlas-public-ui #atlas-cover .cover-period{color:#117f7c}
+.atlas-public-ui #atlas-cover .cover-editorial-copy h2{font-size:clamp(19px,2.2vw,30px);font-weight:650;letter-spacing:.02em;margin:0 0 12px;color:#23485a}
+.atlas-public-ui #atlas-cover .cover-description{font-size:14px;line-height:1.9;color:#526875;max-width:420px}
+.atlas-public-ui #atlas-cover .atlas-cover-access{margin:26px 0 0;border:0;background:transparent;box-shadow:none}
+.atlas-public-ui #atlas-cover .atlas-cover-access-body{padding:0}
+.atlas-public-ui #atlas-cover .atlas-cover-enter{width:min(290px,100%);font-size:15px;min-height:53px;letter-spacing:.14em;border-radius:3px;background:#16394c;color:#fff;box-shadow:none;text-align:left;position:relative;padding:15px 22px}
+.atlas-public-ui #atlas-cover .atlas-cover-enter:after{content:"→";position:absolute;right:20px;font-size:19px;line-height:1.2}
+.atlas-public-ui #atlas-cover .atlas-cover-enter:hover{background:#117f7c}
+.atlas-public-ui #atlas-cover #cover-status{font-size:12px;color:#496371;margin:14px 0 7px}
+.atlas-public-ui #atlas-cover .atlas-cover-help{font-size:12px;color:#496371}
+.atlas-public-ui #atlas-cover .cover-cartography{min-width:0;margin:0;padding:16px 19px 12px;border:1px solid #cfdddd;background:#edf3f2;position:relative}
+.atlas-public-ui #atlas-cover .cover-figure-heading,.atlas-public-ui #atlas-cover .cover-cartography figcaption{display:flex;justify-content:space-between;gap:12px;font-size:10px;font-weight:650;letter-spacing:.065em;color:#45616b;flex-wrap:wrap}
+.atlas-public-ui #atlas-cover .cover-map-frame{position:relative;height:clamp(270px,34vw,485px);margin:10px 0;background:linear-gradient(#dce8e8 1px,transparent 1px),linear-gradient(90deg,#dce8e8 1px,transparent 1px);background-size:32px 32px;display:grid;place-items:center;overflow:hidden}
+.atlas-public-ui #atlas-cover .cover-map-frame img{display:block;object-fit:contain;width:100%;height:100%;min-height:0;max-height:100%;filter:grayscale(1);opacity:.92;mix-blend-mode:multiply}
+.atlas-public-ui #atlas-cover .cover-map-north{position:absolute;top:12px;right:15px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#345c66}
+.atlas-public-ui #atlas-cover .cover-cartography figcaption{border-top:1px solid #c9d8d8;padding-top:10px;letter-spacing:.01em}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics{margin:clamp(26px,4vw,46px) 0 0;gap:0;border-top:1px solid #b9cdce;border-bottom:1px solid #b9cdce}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .stat{border:0;border-radius:0;box-shadow:none;background:transparent;padding:18px clamp(12px,2vw,30px);border-right:1px solid #d5e1e1}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .stat:last-child{border-right:0}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .k{font-size:12px;color:#486574}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .v{font-size:clamp(27px,3.5vw,46px);font-family:Arial,"Helvetica Neue",sans-serif;color:#16394c;letter-spacing:-.04em}
+.atlas-public-ui #atlas-cover .atlas-cover-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:#536d79;margin-top:14px;text-align:left}
+@media(max-width:780px){
+.atlas-public-ui #atlas-cover .atlas-cover-header{padding:15px 20px}
+.atlas-public-ui #atlas-cover .cover-edition-date{font-size:10px}
+.atlas-public-ui #atlas-cover .cover-edition-date span{font-size:12px}
+.atlas-public-ui #atlas-cover .atlas-cover-main{padding:26px 20px}
+.atlas-public-ui #atlas-cover .cover-editorial-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+.atlas-public-ui #atlas-cover #cover-title{margin:18px 0 12px}
+.atlas-public-ui #atlas-cover #cover-title strong{font-size:clamp(76px,22vw,120px)}
+.atlas-public-ui #atlas-cover .cover-map-frame{height:clamp(235px,64vw,390px)}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .stat:nth-child(2){border-right:0}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .stat:nth-child(-n+2){border-bottom:1px solid #d5e1e1}
+.atlas-public-ui #atlas-cover .atlas-cover-access{margin-top:18px}
+}
