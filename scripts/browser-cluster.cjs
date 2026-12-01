@@ -58,9 +58,9 @@ function fixture(scope){
  await page.locator(".cluster-map svg").waitFor();assert.equal(await page.locator(".cluster-map path").count(),330);
  assert.equal(await page.locator(".cluster-card").count(),4);assert.equal(await page.locator(".cluster-heat tr").count(),17);
  assert.equal(await page.locator(".cluster-stacked").count(),5);
- await page.locator(".cluster-card").first().click();
+ const code=codes[0];const fullView=await page.locator(".cluster-map svg").getAttribute("viewBox");await page.locator(".cluster-map path").first().evaluate(p=>p.dispatchEvent(new MouseEvent("click",{bubbles:true})));assert.equal(await page.locator('[aria-label="地図の都道府県"]').inputValue(),code.slice(0,2));assert.ok((await page.locator(".cluster-selected-info").innerText()).includes(code));assert.equal(await page.locator('.cluster-card[aria-pressed="true"]').count(),0);assert.equal(await page.locator(".cluster-map path").evaluateAll(ps=>ps.filter(p=>p.style.opacity!=="1").length),0);assert.notEqual(await page.locator(".cluster-map svg").getAttribute("viewBox"),fullView);await page.getByRole("button",{name:"選択医療圏を拡大",exact:true}).click();await page.getByRole("button",{name:"全国に戻す",exact:true}).click();assert.equal(await page.locator(".cluster-map svg").getAttribute("viewBox"),fullView);await page.locator(".cluster-card").first().click();
  assert.equal(await page.locator('.cluster-card[aria-pressed="true"]').count(),1);
- const code=codes[0];await page.locator('[aria-label="地図の都道府県"]').selectOption(code.slice(0,2));await page.locator('[aria-label="二次医療圏"]').selectOption(code);await page.getByRole("button",{name:"選択した医療圏を表示"}).click();
+ await page.locator('[aria-label="地図の都道府県"]').selectOption(code.slice(0,2));await page.locator('[aria-label="二次医療圏"]').selectOption(code);await page.getByRole("button",{name:"選択した医療圏を表示"}).click();
  assert.ok((await page.locator(".cluster-detail-name").innerText()).length>0);
  const layout=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth,map:document.querySelector(".cluster-map").getBoundingClientRect().width}));
  assert.ok(layout.width<=layout.viewport+2,"cluster page overflow "+JSON.stringify(layout));
