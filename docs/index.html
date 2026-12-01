@@ -3,15 +3,37 @@
 #atlas-region-transition.active{display:flex}
 #atlas-region-transition .spin{width:36px;height:36px;border:4px solid #d3e8e8;border-top-color:#137e81;border-radius:50%;animation:atlas-region-spin .7s linear infinite}
 @keyframes atlas-region-spin{to{transform:rotate(360deg)}}
+
+/* Cover only: shared workspace design */
+.atlas-public-ui #atlas-cover{background:var(--bg);color:var(--text)}
+.atlas-public-ui #atlas-cover .atlas-cover-header{background:var(--navy);color:white;max-width:none;padding:20px 32px;border:0}
+.atlas-public-ui #atlas-cover .cover-edition small,.atlas-public-ui #atlas-cover .cover-edition-date{color:#d1e0ec}
+.atlas-public-ui #atlas-cover .cover-brand-mark{background:var(--teal);border-radius:8px}
+.atlas-public-ui #atlas-cover .atlas-cover-main{max-width:1600px;width:100%;padding:clamp(24px,4vw,60px) clamp(20px,4vw,64px)}
+.atlas-public-ui #atlas-cover .cover-editorial-grid{gap:clamp(24px,5vw,80px)}
+.atlas-public-ui #atlas-cover .cover-volume{border:0;padding:0;color:var(--teal);font-size:12px}
+.atlas-public-ui #atlas-cover #cover-title{font-family:inherit;font-size:clamp(30px,4vw,58px);letter-spacing:.01em;line-height:1.25;color:var(--navy);margin:16px 0}
+.atlas-public-ui #atlas-cover #cover-title>span{display:inline;font-size:inherit;letter-spacing:inherit;color:var(--teal)}
+.atlas-public-ui #atlas-cover .cover-description{font-size:16px;color:#506a7b;max-width:none}
+.atlas-public-ui #atlas-cover .atlas-cover-enter{border-radius:8px;background:var(--teal);letter-spacing:0}
+.atlas-public-ui #atlas-cover .cover-cartography{border:1px solid var(--line);border-radius:var(--r);background:white;padding:14px;box-shadow:var(--shadow)}
+.atlas-public-ui #atlas-cover .cover-map-frame{background:#e6eef2;border-radius:8px;height:clamp(280px,34vw,490px);margin:0 0 10px}
+.atlas-public-ui #atlas-cover .cover-map-frame svg{width:100%;height:100%;display:block;filter:grayscale(1);mix-blend-mode:multiply}
+.atlas-public-ui #atlas-cover .cover-cartography figcaption{border:0;padding:0;font-size:11px;letter-spacing:0}
+.atlas-public-ui #atlas-cover .cover-cartography a{color:#506a7b}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics{gap:12px;border:0}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .stat{background:white;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.atlas-public-ui #atlas-cover .atlas-cover-metrics .v{font-family:inherit;font-size:clamp(26px,3vw,38px);letter-spacing:0;color:var(--navy)}
+@media(max-width:780px){.atlas-public-ui #atlas-cover .atlas-cover-header{padding:15px 20px}.atlas-public-ui #atlas-cover .cover-map-frame{height:clamp(250px,65vw,390px)}.atlas-public-ui #atlas-cover .atlas-cover-metrics .stat:nth-child(n){border:1px solid var(--line)}}
 </style></head><body><div id="atlas-region-transition" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="atlas-region-transition-text">選択した医療圏のデータを読み込み中…</span></div><section id="atlas-cover" class="atlas-cover" aria-labelledby="cover-title">
 <header class="atlas-cover-header"><div class="cover-edition"><span class="cover-brand-mark" aria-hidden="true">A</span><span>ATLAS <small>REIMBURSEMENT DATA</small></span></div><div class="cover-edition-date">第11回 NDB オープンデータ <span>2024年度</span></div></header>
 <div class="atlas-cover-main"><div class="atlas-cover-shell"><div class="cover-editorial-grid">
-<div class="cover-editorial-copy"><div class="cover-volume"><span>JAPAN / 2024</span><span>01 — DATA ATLAS</span></div>
-<h1 id="cover-title"><span>診療報酬</span><strong>ATLAS<span class="cover-period">.</span></strong></h1>
-<h2>地域差を、可視化する。</h2><p class="cover-description">全国の診療報酬データを、地域・診療分野・診療行為から読み解く。</p>
-<section class="atlas-cover-access" aria-label="認証接続"><div class="atlas-cover-access-body"><form id="cover-enter-form"><button type="submit" id="cover-enter" class="atlas-login atlas-cover-enter">ENTER ATLAS</button></form><p id="cover-status" role="status" aria-live="polite">ENTERでデータを読み込みます。</p><div class="atlas-cover-help"><span>Enterキー対応</span><a href="https://reimbursement-atlas-private.vercel.app/" target="_blank" rel="noopener noreferrer">詳細サイト</a><button type="button" id="cover-cancel" hidden>接続を中止</button></div></div></section>
+<div class="cover-editorial-copy"><div class="cover-volume">NDB OPEN DATA / 2024</div>
+<h1 id="cover-title">診療報酬 <span class="atlas-brand">ATLAS</span></h1>
+<p class="cover-description">全国二次医療圏別 診療報酬データベース</p>
+<section class="atlas-cover-access" aria-label="認証接続"><div class="atlas-cover-access-body"><form id="cover-enter-form"><button type="submit" id="cover-enter" class="atlas-login atlas-cover-enter">ATLASを開く</button></form><p id="cover-status" role="status" aria-live="polite">ENTERでデータを読み込みます。</p><div class="atlas-cover-help"><span>Enterキー対応</span><a href="https://reimbursement-atlas-private.vercel.app/" target="_blank" rel="noopener noreferrer">詳細サイト</a><button type="button" id="cover-cancel" hidden>接続を中止</button></div></div></section>
 </div>
-<figure class="cover-cartography"><div class="cover-figure-heading"><span>FIG. 01</span><span>SECONDARY MEDICAL AREAS</span></div><div class="cover-map-frame"><img src="./assets/medical-areas-330.svg" alt="全国330二次医療圏の境界概略図" width="650" height="680"><span class="cover-map-north" aria-hidden="true">N ↑</span></div><figcaption><span>全国二次医療圏</span><span>境界概略図 / 数値の色分けなし</span></figcaption></figure>
+<figure class="cover-cartography"><div class="cover-map-frame"><svg viewBox="80 0 920 1024" role="img" aria-label="日本列島周辺の陰影起伏図" preserveAspectRatio="xMidYMid meet"><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/26/11.png" x="0" y="0" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/27/11.png" x="256" y="0" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/28/11.png" x="512" y="0" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/29/11.png" x="768" y="0" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/26/12.png" x="0" y="256" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/27/12.png" x="256" y="256" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/28/12.png" x="512" y="256" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/29/12.png" x="768" y="256" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/26/13.png" x="0" y="512" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/27/13.png" x="256" y="512" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/28/13.png" x="512" y="512" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/29/13.png" x="768" y="512" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/26/14.png" x="0" y="768" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/27/14.png" x="256" y="768" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/28/14.png" x="512" y="768" width="256" height="256"/><image href="https://cyberjapandata.gsi.go.jp/xyz/earthhillshade/5/29/14.png" x="768" y="768" width="256" height="256"/></svg></div><figcaption><span>日本列島周辺・地形図</span><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">出典：国土地理院（陰影起伏図・全球版）</a></figcaption></figure>
 </div>
 <div class="hero atlas-cover-metrics"><div class="stat"><div class="k">都道府県</div><div class="v">47</div></div><div class="stat"><div class="k">二次医療圏</div><div class="v">330</div></div><div class="stat"><div class="k">診療報酬区分</div><div class="v">16</div></div><div class="stat"><div class="k">診療行為コード</div><div class="v">9,275</div></div></div>
 <div class="atlas-cover-footer"><span>第11回 NDB オープンデータ / 医科診療行為</span><span>2024.04 — 2025.03</span></div></div></div></section><header><div><small>NDB OPEN DATA / 2024</small><h1>診療報酬 <span class="atlas-brand">ATLAS</span> <span class="atlas-version">2024年度</span></h1></div><div class="meta"><b>第11回 NDB オープンデータ</b><br>医科診療行為 A–O｜2024年4月–2025年3月<br>診療報酬データベース｜2024年度</div></header><main><nav aria-label="診療報酬ATLAS メイン画面" class="app-tabs" role="tablist">
