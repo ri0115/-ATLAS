@@ -22,7 +22,7 @@ function fixture(scope){
 }
 (async()=>{
  const browser=await chromium.launch({headless:true});
- try{for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+ try{for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:390,height:844}]){
  const page=await browser.newPage({viewport}),errors=[],requests=[];let fail=false,expired=false;
  page.on("pageerror",e=>errors.push(e.message));
  // Serve the checkout locally under the expected origin; do not use live Pages or send any mock token to a live API.
@@ -64,6 +64,9 @@ function fixture(scope){
  assert.ok((await page.locator(".cluster-detail-name").innerText()).length>0);
  const layout=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth,map:document.querySelector(".cluster-map").getBoundingClientRect().width}));
  assert.ok(layout.width<=layout.viewport+2,"cluster page overflow "+JSON.stringify(layout));
+ const desktop=await page.evaluate(()=>({main:document.querySelector("main").getBoundingClientRect().width,cardFont:parseFloat(getComputedStyle(document.querySelector(".cluster-card strong")).fontSize),navFont:parseFloat(getComputedStyle(document.querySelector(".app-tab-copy strong")).fontSize),descFont:parseFloat(getComputedStyle(document.querySelector(".cluster-card small")).fontSize),columns:getComputedStyle(document.querySelector(".app-tabs")).gridTemplateColumns.split(" ").length}));
+ if(viewport.width>=1440){assert.ok(desktop.main>=viewport.width-55&&desktop.cardFont>=18&&desktop.navFont>=15&&desktop.descFont>=13&&desktop.columns===6,JSON.stringify(desktop))}else{assert.equal(desktop.columns,2);assert.ok(desktop.cardFont<=15)}
+ console.log("ATLAS_DESKTOP_LAYOUT "+JSON.stringify({viewport,desktop}));
  await page.locator("#cluster-scope").selectOption("exclude");fail=true;await page.locator("#cluster-fetch").click();await page.waitForFunction(()=>document.querySelector("#cluster-status").textContent.includes("取得エラー"));
  fail=false;await page.locator("#cluster-fetch").click();await page.locator(".cluster-map svg").waitFor();
  await page.locator("#cluster-scope").selectOption("include");expired=true;await page.locator("#cluster-fetch").click();await page.locator("#cover-enter").waitFor({state:"visible"});

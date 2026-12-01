@@ -354,3 +354,83 @@ main{padding-bottom:38px}
 
 /* Cluster map legibility and independent selection */
 .atlas-public-ui .cluster-map{height:clamp(560px,75vw,950px)}.atlas-public-ui .cluster-map-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.atlas-public-ui .cluster-map-tools button{min-height:44px;padding:9px 13px;border:1px solid #ccdbe3;border-radius:6px;background:white;color:#183b50;font-size:14px;cursor:pointer}.atlas-public-ui .cluster-map-tools button:disabled{opacity:.45;cursor:default}.atlas-public-ui .cluster-selected-info{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-left:5px solid #ccdbe3;padding:12px;margin:0 0 8px;background:#f0f6f7;color:#183b50;font-size:14px}.atlas-public-ui .cluster-selected-info strong{font-size:19px}.atlas-public-ui .cluster-map path:focus{outline:none}.atlas-public-ui .cluster-map path[aria-pressed="true"]{stroke:#173849;stroke-width:2.8;outline:none}@media(max-width:600px){.atlas-public-ui .cluster-map{height:clamp(460px,145vw,650px)}.atlas-public-ui .cluster-map-tools button{flex:1 1 auto;font-size:12px;padding:8px}.atlas-public-ui .cluster-selected-info strong{font-size:16px}}
+
+/* Desktop analytics workspace: larger type and more usable horizontal space.
+   Keep the narrow-screen rules unchanged, and do not scale the cover page. */
+@media(min-width:1101px){
+.atlas-public-ui body.atlas-entered{font-size:15px;line-height:1.65;--muted:#526a7c}
+.atlas-public-ui body.atlas-entered main{max-width:1920px;width:calc(100% - 32px);padding:20px 12px 40px}
+.atlas-public-ui body.atlas-entered header{padding:19px 32px}
+.atlas-public-ui body.atlas-entered header h1{font-size:28px}
+.atlas-public-ui body.atlas-entered header small{font-size:12px;color:#d1e0ec}
+.atlas-public-ui body.atlas-entered header .meta{font-size:13px;color:#d1e0ec}
+.atlas-public-ui .app-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px}
+.atlas-public-ui .app-top-tab{min-height:72px;padding:12px 10px;gap:8px}
+.atlas-public-ui .app-tab-count{font-size:13px;color:#496779}
+.atlas-public-ui .app-tab-copy strong{font-size:15px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+.atlas-public-ui .app-tab-copy small{font-size:12px;white-space:normal;overflow:visible;text-overflow:clip;color:#536b7a;line-height:1.4}
+.atlas-public-ui .app-top-tab.is-active small{color:#326b68}
+.atlas-public-ui .app-section-intro h2{font-size:26px}
+.atlas-public-ui .app-section-intro p{font-size:15px;color:#496576}
+.atlas-public-ui .app-eyebrow{font-size:12px;color:#16746e}
+.atlas-public-ui .app-view{min-width:0}
+.atlas-public-ui .app-view p,.atlas-public-ui .app-view .muted{color:#4c6476}
+.atlas-public-ui .app-view input,.atlas-public-ui .app-view select{font-size:15px!important;min-height:44px}
+.atlas-public-ui .app-view button:not(.cluster-stacked button){line-height:1.5}
+.atlas-public-ui .profile-controls label,.atlas-public-ui .profile-searchbar label,.atlas-public-ui .lbl{font-size:13px;color:#3f5c6f}
+.atlas-public-ui .profile-view-tabs button{font-size:16px;padding:12px 22px}
+.atlas-public-ui .profile-kpi span,.atlas-public-ui .profile-kpi small,.atlas-public-ui .stat .k,.atlas-public-ui .stat .note{font-size:13px;color:#506a7b}
+.atlas-public-ui .profile-kpi strong{font-size:26px;overflow-wrap:anywhere}
+.atlas-public-ui .profile-kpi{padding:17px}
+.atlas-public-ui .profile-panel,.atlas-public-ui .profile-rankbox{padding:20px}
+.atlas-public-ui .profile-panel h3,.atlas-public-ui .profile-rankhead h3{font-size:20px}
+.atlas-public-ui .profile-panel p,.atlas-public-ui .profile-rankhead p{font-size:14px;color:#506a7b}
+.atlas-public-ui .profile-cat,.atlas-public-ui .profile-lqrow{font-size:14px}
+.atlas-public-ui .profile-cat .cat-value,.atlas-public-ui .profile-lqhead{font-size:13px;color:#455e70}
+.atlas-public-ui .profile-cat{grid-template-columns:9px minmax(0,1fr) minmax(110px,auto) 65px}
+.atlas-public-ui .profile-lqhead,.atlas-public-ui .profile-lqrow{grid-template-columns:minmax(0,1fr) 85px 85px 75px}
+.atlas-public-ui .profile-cat .cat-name,.atlas-public-ui .profile-lqrow .v15-label{white-space:normal;overflow-wrap:anywhere}
+.atlas-public-ui .app-view table,.atlas-public-ui .atlas-proc-table,.atlas-public-ui .atlas-special-table,.atlas-public-ui .atlas-compare-table{font-size:14px!important}
+.atlas-public-ui .app-view th{font-size:13px;color:#3d566a}
+.atlas-public-ui .app-view td,.atlas-public-ui .app-view th{padding:10px 12px}
+.atlas-public-ui .atlas-special-code,.atlas-public-ui .atlas-result,.atlas-public-ui .atlas-mod-code-row button{font-size:15px}
+.atlas-public-ui .atlas-special-name small,.atlas-public-ui .atlas-special-note,.atlas-public-ui .atlas-result small,.atlas-public-ui .atlas-mod-code-row small,.atlas-public-ui .atlas-compare-audit{font-size:12px;color:#526a7b}
+.atlas-public-ui .atlas-procedure-heading h2{font-size:25px}
+.atlas-public-ui .atlas-proc-section h3,.atlas-public-ui .app-info-card h3,.atlas-public-ui .app-source-panel h3{font-size:19px}
+.atlas-public-ui .atlas-proc-rules pre,.atlas-public-ui .atlas-proc-rules summary,.atlas-public-ui .atlas-proc-rules a,.atlas-public-ui .atlas-curated,.atlas-public-ui .app-info-card p,.atlas-public-ui .app-source-panel p{font-size:14px;color:#445f71}
+.atlas-public-ui .atlas-connect-secondary,.atlas-public-ui .atlas-connect-help,.atlas-public-ui .atlas-mod-tabs button{font-size:14px}
+.atlas-public-ui .atlas-map-svg,.atlas-public-ui .atlas-medarea-map{max-width:none}
+.atlas-public-ui #compare-map-areas{height:clamp(440px,42vw,800px)}
+.atlas-public-ui .atlas-map-title p,.atlas-public-ui .atlas-map-title label,.atlas-public-ui .atlas-map-title select,.atlas-public-ui .atlas-map-title button,.atlas-public-ui .atlas-map-legend,.atlas-public-ui .atlas-map-focus,.atlas-public-ui .atlas-area-tile{font-size:13px;color:#405c6f}
+.atlas-public-ui .atlas-area-tile small{font-size:12px}
+.atlas-public-ui #region-dashboard h3{font-size:23px!important;line-height:1.5}
+.atlas-public-ui #region-dashboard h4{font-size:18px!important}
+.atlas-public-ui #region-dashboard p,.atlas-public-ui #region-dashboard label,.atlas-public-ui #region-dashboard nav button{font-size:15px!important;line-height:1.65}
+.atlas-public-ui #region-dashboard .region-feature-cards article>div{font-size:15px!important}
+.atlas-public-ui #region-dashboard .region-feature-cards article>div:nth-child(2){font-size:20px!important}
+.atlas-public-ui #region-dashboard .region-feature-cards article>small{font-size:13px!important;color:#496476!important}
+.atlas-public-ui #region-dashboard svg text{fill:#304c61}
+.atlas-public-ui #region-dashboard .region-chart-scroll svg{min-width:740px}
+.atlas-public-ui .cluster-panel,.atlas-public-ui .cluster-summary{padding:22px}
+.atlas-public-ui .cluster-panel h3,.atlas-public-ui .cluster-summary h3{font-size:24px}
+.atlas-public-ui .cluster-panel p,.atlas-public-ui .cluster-summary p,.atlas-public-ui .cluster-note{font-size:15px;color:#496476}
+.atlas-public-ui .cluster-card{padding:18px;gap:8px}
+.atlas-public-ui .cluster-card strong{font-size:19px}
+.atlas-public-ui .cluster-card>span{font-size:33px;color:#183b50}
+.atlas-public-ui .cluster-card small{font-size:14px;color:#496476}
+.atlas-public-ui .cluster-controls label,.atlas-public-ui .cluster-controls button,.atlas-public-ui .cluster-map-tools button,.atlas-public-ui .cluster-members button,.atlas-public-ui .cluster-filter{font-size:15px}
+.atlas-public-ui .cluster-selected-info,.atlas-public-ui .cluster-feature-row,.atlas-public-ui .cluster-composition-row{font-size:16px}
+.atlas-public-ui .cluster-selected-info strong,.atlas-public-ui .cluster-detail-name{font-size:23px}
+.atlas-public-ui .cluster-composition-legend span{font-size:14px}
+.atlas-public-ui .cluster-stacked{height:40px}
+.atlas-public-ui .cluster-heat{font-size:15px}
+}
+@media(min-width:1101px) and (max-width:1350px){
+.atlas-public-ui .app-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.atlas-public-ui .app-top-tab{min-height:59px}
+}
+@media(min-width:1600px){
+.atlas-public-ui body.atlas-entered main{width:calc(100% - 48px)}
+.atlas-public-ui .app-tab-copy strong{font-size:16px}
+.atlas-public-ui .app-tab-copy small{font-size:13px}
+}
