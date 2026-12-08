@@ -9,20 +9,20 @@ const scope=$("monthly-scope").value,basis=$("monthly-basis").value,min=Number($
 if(!Number.isSafeInteger(min)||min<0){status.textContent="年間算定回数下限を確認してください";return}
 status.textContent="読み込み中…";
 try{
-const [r,h]=await Promise.all([api("/v1/monthly/ranking?"+new URLSearchParams({scope,basis,min,page:monthlyPage}),c.signal),api("/v1/monthly/heatmap?"+new URLSearchParams({scope}),c.signal)]);
+const [r,h]=await Promise.all([api("/v1/monthly/ranking?"+new URLSearchParams({scope,basis,min,page:monthlyPage,category:$("monthly-category").value,order:$("monthly-order").value}),c.signal),api("/v1/monthly/heatmap?"+new URLSearchParams({scope}),c.signal)]);
 if(c.signal.aborted||g!==connectionGeneration||!connected)return;
 if(r.scope!==scope||h.scope!==scope||!Array.isArray(r.rows)||!Array.isArray(h.rows)||!Array.isArray(h.months)||h.months.length!==12)throw Error("invalid monthly response");
 const table=(headers,rows)=>{const t=document.createElement("table");t.style.width="100%";const head=t.createTHead().insertRow();headers.forEach(v=>{const th=document.createElement("th");th.textContent=v;head.append(th)});const body=t.createTBody();rows.forEach(row=>{const tr=body.insertRow();row.forEach(v=>{const td=tr.insertCell();td.textContent=v})});return t};
 const pct=v=>Number.isFinite(v)?(v*100).toFixed(1)+"%":"—";
 results.append(table(["順位","コード","診療行為","年間算定回数","CV"],r.rows.map(x=>[x.rank,x.code,x.name,num(x.annual),pct(x[basis])])));
-const pages=Math.max(1,Math.ceil(r.total/12));$("monthly-page").textContent=monthlyPage+" / "+pages;$("monthly-prev").disabled=monthlyPage<=1;$("monthly-next").disabled=monthlyPage>=pages;status.textContent=num(r.total)+"件";
+const cat=$("monthly-category"),chosen=cat.value;if(Array.isArray(r.categories)){cat.replaceChildren(new Option("全区分","ALL"),...r.categories.map(v=>new Option(v.replace("_"," "),v)));cat.value=r.categories.includes(chosen)?chosen:"ALL";}const pages=Math.max(1,Math.ceil(r.total/12));$("monthly-page").textContent=monthlyPage+" / "+pages;$("monthly-prev").disabled=monthlyPage<=1;$("monthly-next").disabled=monthlyPage>=pages;status.textContent=num(r.total)+"件";
 const ht=table(["診療区分",...h.months],h.rows.map(x=>[x.category,...(basis==="dailyCv"?x.dailyIndex:x.index).map(v=>Number.isFinite(v)?v.toFixed(1):"—")]));
 for(const tr of ht.tBodies[0].rows)for(const td of Array.from(tr.cells).slice(1)){const v=Number(td.textContent);if(Number.isFinite(v)){td.style.backgroundColor=v>=100?"rgba(22,133,121,"+Math.min(.65,(v-100)/80)+")":"rgba(220,100,65,"+Math.min(.65,(100-v)/80)+")"}}
 heat.append(ht);
 }catch(e){if(!c.signal.aborted&&g===connectionGeneration)status.textContent="月別APIに接続できません。"}
 }
 document.addEventListener("atlas-monthly",()=>{monthlyPage=1;void monthlyLoad()});
-document.addEventListener("DOMContentLoaded",()=>{for(const id of ["monthly-scope","monthly-basis","monthly-min"])$(id).addEventListener("change",()=>{monthlyPage=1;void monthlyLoad()});$("monthly-prev").addEventListener("click",()=>{if(monthlyPage>1){monthlyPage--;void monthlyLoad()}});$("monthly-next").addEventListener("click",()=>{monthlyPage++;void monthlyLoad()})});
+document.addEventListener("DOMContentLoaded",()=>{for(const id of ["monthly-scope","monthly-basis","monthly-min","monthly-category","monthly-order"])$(id).addEventListener("change",()=>{monthlyPage=1;void monthlyLoad()});$("monthly-prev").addEventListener("click",()=>{if(monthlyPage>1){monthlyPage--;void monthlyLoad()}});$("monthly-next").addEventListener("click",()=>{monthlyPage++;void monthlyLoad()})});
 async function procedureMonthly(d,c,g,selected){
 const panel=$("procedure-monthly"),status=$("procedure-monthly-status"),chart=$("procedure-monthly-chart"),summary=$("procedure-monthly-summary");
 panel.hidden=false;chart.replaceChildren();summary.replaceChildren();status.textContent="全国月別データを読み込み中…";
