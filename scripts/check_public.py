@@ -102,8 +102,8 @@ if not (SITE / "assets/app.js").is_file():
 pharma = (SITE / "pharmaceutical/index.html").read_text(encoding="utf-8")
 if re.search(r"<script\\b|<iframe\\b|<form\\b|\\bon\\w+\\s*=", pharma, re.I):
     problems.append("Pharmaceutical entry must remain static navigation only")
-if 'href="https://pharmaceutical-atlas-git-preview-2024-ri0115.vercel.app/"' not in pharma:
-    problems.append("Pharmaceutical entry missing approved protected preview link")
+if 'href="https://pharmaceutical-atlas.vercel.app/"' not in pharma:
+    problems.append("Pharmaceutical entry missing approved public production link")
 
 if problems:
     raise SystemExit("\n".join(["PUBLIC RELEASE BLOCKED:"] + problems))
