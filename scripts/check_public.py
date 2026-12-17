@@ -23,7 +23,7 @@ DISALLOWED_SUFFIXES = {
 # Source code, manifest, and supported web assets only.
 WEB_SUFFIXES = {".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".webp", ".ico"}
 EXPECTED_SITE_FILES = {
-    "index.html", "region/index.html", "region/ranking.js", "region/view.js", "region/connection.js", ".nojekyll",
+    "index.html", "pharmaceutical/index.html", "region/index.html", "region/ranking.js", "region/view.js", "region/connection.js", ".nojekyll",
     "assets/style.css", "assets/app.js", "assets/cluster.js", "assets/public-manifest.json",
     "assets/medical-areas-330.svg"
 }
@@ -97,6 +97,13 @@ if not re.search(r'<link rel="stylesheet" href="\./assets/style\.css(?:\?v=[0-9.
     problems.append("Missing external CSS reference")
 if not (SITE / "assets/app.js").is_file():
     problems.append("Missing JS asset")
+
+# The pharmaceutical landing page is navigation only; no scripts or embedded data.
+pharma = (SITE / "pharmaceutical/index.html").read_text(encoding="utf-8")
+if re.search(r"<script\\b|<iframe\\b|<form\\b|\\bon\\w+\\s*=", pharma, re.I):
+    problems.append("Pharmaceutical entry must remain static navigation only")
+if 'href="https://pharmaceutical-atlas-git-preview-2024-ri0115.vercel.app/"' not in pharma:
+    problems.append("Pharmaceutical entry missing approved protected preview link")
 
 if problems:
     raise SystemExit("\n".join(["PUBLIC RELEASE BLOCKED:"] + problems))
